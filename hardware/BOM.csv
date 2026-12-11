@@ -1,0 +1,15 @@
+Item;Qtd;Prioridade;Modelo de referência;Faixa observada (R$);Função/compatibilidade;Situação Spike;Fonte consultada
+Placa ESP32;1;P0;DevKitC / DevKit V1 (confirmar chip/placa);54,90-62,90;Wi-Fi local e controle de tela/sensores;Modelo comprado pendente;https://www.eletrogate.com/esp32
+OLED monocromática;1;P0;128x64 I2C SSD1306 (confirmar driver e dimensões);26,99-29,90;Rosto e status local;Modelo comprado pendente;https://www.makerhero.com/produto/display-oled-0-96-polegadas-i2c-branco/
+Sensor de toque;1;P1;TTP223;4,61;Interação de toque digital;Modelo comprado pendente;https://www.proesi.com.br/modulo-sensor-de-toque-capacitivo-ttp223
+Microservo;1;P1;SG90 9g;16,90-25,90;Um movimento leve; corrente de pico requer fonte própria;Modelo comprado pendente;https://curtocircuito.com.br/servo-motor-9g-sg90.html
+Fonte de bancada;1;P0;5V 3A certificada e conector compatível;39,87;Testar sem bateria;Não confirmado;https://www.eletropartscomponentes.com.br/produto/fonte-5v-3a/
+PIR opcional;1;P2;HC-SR501;9,80-11,90;Detecta movimento sem direção;Não confirmado;https://www.eletrogate.com/sensor-de-movimento-presenca-pir
+Microfone de voz;1;P2;INMP441 I2S;35,90;Usar com MCU/pinos I2S compatíveis;Não confirmado;https://institutodigital.com.br/produto/modulo-microfone-omnidirecional-inmp441/
+Amplificador de voz;1;P2;MAX98357A I2S;93,35 anúncio importado;Saída para alto-falante;Não confirmado;https://mimilon.com.br/produto/modulo-amplificador-de-audio-classe-d-max98357a-i2s-3w-sem-filtro-plug-and-play2146261
+Alto-falante;1;P2;4-8 ohms, potência compatível com amplificador;cotação pendente;Saída de voz;Não confirmado;
+Bateria;1;P1;Química/células desconhecidas;não estimado;Fonte portátil;Inspecionar;Não comprar até identificar pack e carregador
+Carregador/proteção/regulador;1;P1;Escolher após identificar a bateria;não estimado;Carga segura e tensão regulada para lógica/servo;Inspecionar;Não ligar por esquema genérico
+Fios/conectores/chave/fixadores;kit;P1;Jumpers curtos, conectores polarizados e chave;20-60 reserva;Montagem e manutenção;Verificar estoque próprio;
+Filamento 3D;conforme CAD;P2;PLA já disponível;0 marginal;Carcaça original;Disponível pelo usuário;
+Computador de desenvolvimento;1;P0;PC atual;0 marginal;Painel, compilação, gateway futuro;Disponível no ambiente de trabalho;

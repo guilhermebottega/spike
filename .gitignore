@@ -1,0 +1,23 @@
+# Build artifacts
+.pio/
+firmware-esp32/.pio/
+meshtastic/.pio/
+*.o
+*.elf
+*.bin.map
+
+# Secrets — nunca commitar
+firmware-esp32/src/secrets.h
+.env
+*.key
+
+# Logs e temporários
+*.log
+*.tmp
+__pycache__/
+*.pyc
+node_modules/
+
+# Sistema
+.DS_Store
+Thumbs.db

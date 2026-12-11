@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101917">
+  <title>Spike · Painel de expressões</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Spike, início"><span class="brand-mark" aria-hidden="true">S</span><span><strong>SPIKE</strong><small>companheiro de mesa</small></span></a>
+      <div class="connection-area"><span id="connection-dot" class="status-dot" aria-hidden="true"></span><span id="connection-label" class="status-label">Prévia local · robô desconectado</span><button id="connection-open" class="button button-quiet" type="button">Conectar</button></div>
+    </header>
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy"><p class="eyebrow">OFICINA DE PERSONALIDADE</p><h1>Que cara o Spike<br><span>vai fazer hoje?</span></h1><p class="hero-text">Explore a biblioteca, ajuste os traços e veja cada expressão na resolução do rosto OLED.</p><div class="hero-actions"><button id="random-face" class="button button-primary" type="button">Surpreenda-me <span aria-hidden="true">↗</span></button><span class="catalog-count"><b id="face-count">76</b> expressões disponíveis</span></div></div>
+        <div class="hero-screen"><div class="screen-topline"><span>SPIKE / FACE PREVIEW</span><span>128 × 64</span></div><canvas id="face-preview" width="128" height="64" role="img" aria-label="Prévia da expressão selecionada"></canvas><div class="screen-bottomline"><span id="preview-name">Feliz</span><span class="live-chip"><i></i> PRÉVIA</span></div><div class="screen-glow" aria-hidden="true"></div></div>
+      </section>
+      <section class="workbench">
+        <div class="library-column"><div class="section-heading"><div><p class="eyebrow">BIBLIOTECA FACIAL</p><h2>Expressões</h2></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar carinha..." autocomplete="off"><kbd>/</kbd></label></div><nav id="category-tabs" class="category-tabs" aria-label="Filtrar por categoria"></nav><div class="library-toolbar"><span id="results-count" aria-live="polite">76 expressões exibidas · 76 no total</span><div class="library-file-actions"><button id="export-custom" class="button button-quiet button-small" type="button">Exportar cópias</button><button id="import-custom" class="button button-quiet button-small" type="button">Importar cópias</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></div><div id="face-grid" class="face-grid" aria-live="polite"></div></div>
+        <aside class="detail-column">
+          <div class="detail-heading"><p class="eyebrow">EXPRESSÃO SELECIONADA</p><button id="favorite-toggle" class="icon-button favorite-button" type="button" title="Favoritar" aria-label="Favoritar expressão">☆</button></div>
+          <h2 id="detail-name">Feliz</h2><p id="detail-meta" class="detail-meta">Positiva · ID happy</p>
+          <div class="detail-preview"><canvas id="detail-canvas" width="128" height="64" role="img" aria-label="Prévia ampliada"></canvas></div>
+          <div class="button-row"><button id="send-face" class="button button-primary button-full" type="button" disabled>Enviar ao Spike</button></div><p id="send-feedback" class="feedback" role="status">Prévia local. Conecte um Spike compatível para enviar comandos.</p>
+          <div class="detail-divider"></div>
+          <div class="subsection-title"><div><p class="eyebrow">EDITOR RÁPIDO</p><h3>Personalize o rosto</h3></div><button id="reset-editor" class="text-button" type="button">Restaurar</button></div>
+          <label class="range-control"><span>Olhos <output id="eye-size-value">100%</output></span><input id="eye-size" type="range" min="70" max="125" value="100"></label>
+          <label class="range-control"><span>Olhar horizontal <output id="gaze-x-value">0</output></span><input id="gaze-x" type="range" min="-8" max="8" value="0"></label>
+          <label class="range-control"><span>Olhar vertical <output id="gaze-y-value">0</output></span><input id="gaze-y" type="range" min="-6" max="6" value="0"></label>
+          <label class="range-control"><span>Abertura da boca <output id="mouth-value">base</output></span><input id="mouth-open" type="range" min="0" max="10" value="0"></label>
+          <div class="button-row editor-actions"><button id="save-custom" class="button button-secondary" type="button">Salvar cópia</button><button id="blink-test" class="button button-quiet" type="button">Testar piscada</button></div><button id="delete-custom" class="button button-danger button-small" type="button" hidden>Apagar esta carinha</button>
+          <p class="editor-note">Cópias ficam salvas neste navegador. É uma prévia local; a instalação depende de validação e suporte no firmware.</p>
+          <div class="detail-divider"></div>
+          <div class="subsection-title"><div><p class="eyebrow">CONTROLE LOCAL</p><h3>Rotinas prontas</h3></div></div>
+          <div class="quick-actions"><button type="button" data-face="thinking"><span>◌</span> Pensar</button><button type="button" data-face="listening"><span>⌁</span> Escutar</button><button type="button" data-face="celebration"><span>✦</span> Comemorar</button><button type="button" data-face="neutral"><span>○</span> Neutro</button></div>
+          <p class="editor-note">Essas rotinas mudam somente a prévia. Movimentos, sons e toques serão ativados depois da conferência do hardware.</p>
+        </aside>
+      </section>
+      <section id="connection-panel" class="connection-panel" role="dialog" aria-modal="true" aria-labelledby="connection-title" aria-describedby="connection-description" hidden><div class="connection-card"><button id="connection-close" class="icon-button close-button" type="button" aria-label="Fechar">×</button><p class="eyebrow">CONFIGURAÇÃO DO DISPOSITIVO</p><h2 id="connection-title">Conectar ao Spike</h2><p id="connection-description">Informe o endereço local do robô. A conexão só será confirmada após uma resposta real da API do Spike.</p><label class="address-input">Endereço local<input id="device-url" type="url" value="http://spike.local" spellcheck="false"></label><div class="connection-actions"><button id="test-connection" class="button button-primary" type="button">Testar conexão</button><span id="connection-result" role="status">Nenhum dispositivo confirmado.</span></div><p class="connection-hint">Requer GET /api/v1/status, CORS para o endereço do painel e a API descrita no protocolo. Ao abrir este arquivo com file://, o navegador pode bloquear a conexão; para testar o robô, prefira executar dashboard/serve.ps1 e acessar http://localhost:8765/dashboard/. Não exponha a API à internet pública.</p></div></section>
+    </main>
+    <footer><span>SPIKE · painel de expressões</span><span>Catálogo local · controle físico ainda não conectado</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="../data/faces.js"></script><script src="app.js"></script>
+</body>
+</html>

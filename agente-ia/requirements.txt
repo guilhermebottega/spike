@@ -1,0 +1,6 @@
+# Dependências do agente Spike (ver COMO_USAR.md).
+# Instalar com: pip install -r requirements.txt
+requests>=2.32
+gTTS>=2.5
+pygame>=2.5
+google-genai>=1.0
