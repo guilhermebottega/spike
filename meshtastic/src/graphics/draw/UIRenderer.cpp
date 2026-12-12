@@ -1374,13 +1374,6 @@ void UIRenderer::drawDeviceFocused(OLEDDisplay *display, OLEDDisplayUiState *sta
     display->clear();
     display->setTextAlignment(TEXT_ALIGN_LEFT);
     display->setFont(FONT_SMALL);
-    // === Header ===
-    if (currentResolution == ScreenResolution::UltraLow) {
-        graphics::drawCommonHeader(display, x, y, "Home");
-    } else {
-        graphics::drawCommonHeader(display, x, y, "");
-    }
-    y += BASEUI_BELOW_HEADER_MARGIN;
 
 #if defined(SPIKE_LORA)
     if (SCREEN_HEIGHT <= 64) {
@@ -1435,6 +1428,14 @@ void UIRenderer::drawDeviceFocused(OLEDDisplay *display, OLEDDisplayUiState *sta
         return;
     }
 #endif
+
+    // === Header ===
+    if (currentResolution == ScreenResolution::UltraLow) {
+        graphics::drawCommonHeader(display, x, y, "Home");
+    } else {
+        graphics::drawCommonHeader(display, x, y, "");
+    }
+    y += BASEUI_BELOW_HEADER_MARGIN;
 
     // === SPIKE FACE (centered, large) ===
     int faceCenterX = SCREEN_WIDTH / 2;

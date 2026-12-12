@@ -125,7 +125,12 @@ void drawCommonHeader(OLEDDisplay *display, int16_t x, int16_t y, const char *ti
     const int headerHeight = highlightHeight + 2;
     // Color TFT headers use a fixed dark background + white glyphs.
     // Keep legacy inverted bitmap behavior only for monochrome displays.
+#if defined(SPIKE_LORA)
+    // Flat black header band (no solid pill) on Spike's dual-color OLED.
+    const bool useInvertedHeaderStyle = false;
+#else
     const bool useInvertedHeaderStyle = (isInverted && !force_no_invert && !isTFTColoringEnabled() && !transparent_background);
+#endif
 #if GRAPHICS_TFT_COLORING_ENABLED
     const uint16_t headerColorForRoles = getThemeHeaderBg();
     int statusLeftEndX = 0;
