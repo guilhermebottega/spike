@@ -111,7 +111,6 @@ python3 agente-ia/spike_agent.py
 | `protocol/` | Contrato da API HTTP v1 |
 | `hardware/` | Pinout e lista de peças (BOM) |
 | `docs/` | Plano técnico completo |
-| `telalora.jpeg` | Referência visual do layout da tela |
 
 ## Segurança
 
