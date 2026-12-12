@@ -285,10 +285,16 @@ static void darkEnter()
 {
     LOG_POWERFSM("State: darkEnter");
     setBluetoothEnableUnlessRestarting();
+#if defined(SPIKE_LORA)
+    // Spike keeps the OLED on as an animated standby face when idle.
+    if (screen)
+        screen->setFrames(graphics::Screen::FOCUS_DEFAULT);
+#else
     if (screen)
         screen->setOn(false);
     // Screen timeout enters DARK; ensure backlight also turns off.
     screenOffForTimeout();
+#endif
 }
 
 static void serialEnter()

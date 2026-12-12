@@ -1292,7 +1292,11 @@ int32_t Screen::runOnce()
     // but we should only call setTargetFPS when framestate changes, because
     // otherwise that breaks animations.
 
+#ifdef SPIKE_LORA
+    uint32_t desiredFramerate = 4; // keep the standby face blinking smoothly
+#else
     uint32_t desiredFramerate = IDLE_FRAMERATE;
+#endif
 #if HAS_GPS && !defined(USE_EINK)
     if (showingNormalScreen && hasCompass) {
         const uint8_t currentFrame = ui->getUiState()->currentFrame;

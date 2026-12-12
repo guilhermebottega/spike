@@ -192,8 +192,12 @@ void SpikeFaceModule::drawEyesAt(OLEDDisplay *display, int lx, int ly, int rx, i
             display->setColor(WHITE);
             break;
         case MOOD_FOCUSED:
-            display->drawRect(lx - sc(9), ly - sc(4), sc(19), sc(12));
-            display->drawRect(rx - sc(9), ry - sc(4), sc(19), sc(12));
+            display->fillCircle(lx, ly, sc(7));
+            display->fillCircle(rx, ry, sc(7));
+            display->setColor(BLACK);
+            display->fillCircle(lx, ly, sc(2));
+            display->fillCircle(rx, ry, sc(2));
+            display->setColor(WHITE);
             break;
         case MOOD_PARTY:
             display->drawCircle(lx, ly - sc(2), sc(8));
@@ -250,8 +254,12 @@ void SpikeFaceModule::drawEyesAt(OLEDDisplay *display, int lx, int ly, int rx, i
             display->setColor(WHITE);
             break;
         default:
-            display->drawRect(lx - sc(10), ly - sc(5), sc(21), sc(18));
-            display->drawRect(rx - sc(10), ry - sc(5), sc(21), sc(18));
+            display->fillCircle(lx, ly, sc(8));
+            display->fillCircle(rx, ry, sc(8));
+            display->setColor(BLACK);
+            display->fillCircle(lx, ly, sc(3));
+            display->fillCircle(rx, ry, sc(3));
+            display->setColor(WHITE);
             break;
     }
 }
@@ -315,10 +323,19 @@ void SpikeFaceModule::drawSpikeFace(OLEDDisplay *display, int cx, int cy, int fa
     // Layout: eyes above, mouth below. Offsets scale with faceScalePercent.
     int eyeSpacing = 52 * faceScalePercent / 100; // was 38/90 -> center at 64
     int eyeOffsetY = -12 * faceScalePercent / 100;
-    int mouthOffsetY = 22 * faceScalePercent / 100;
+    int mouthOffsetY = 18 * faceScalePercent / 100;
+
+    // Keep the eyes clear of the top band: worst-case shape reaches ~sc(8) above the eye center.
+    int minEyeY = 16 + 8 * faceScalePercent / 100;
+    int ly = cy + eyeOffsetY;
+    int ry = cy + eyeOffsetY;
+    if (ly < minEyeY)
+        ly = minEyeY;
+    if (ry < minEyeY)
+        ry = minEyeY;
 
     if (spikeFaceModule) {
-        spikeFaceModule->drawEyesAt(display, cx - eyeSpacing / 2, cy + eyeOffsetY, cx + eyeSpacing / 2, cy + eyeOffsetY);
+        spikeFaceModule->drawEyesAt(display, cx - eyeSpacing / 2, ly, cx + eyeSpacing / 2, ry);
         spikeFaceModule->drawMouthAt(display, cx, cy + mouthOffsetY);
         spikeFaceModule->faceScale = prevScale; // restore
     }

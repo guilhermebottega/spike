@@ -1393,12 +1393,16 @@ void UIRenderer::drawDeviceFocused(OLEDDisplay *display, OLEDDisplayUiState *sta
         if (nodeStatus) {
             onlineCount = nodeStatus->getNumOnline();
         }
+        int totalNodes = 1;
+        if (nodeDB) {
+            totalNodes = nodeDB->getNumMeshNodes();
+        }
         char nodesLine[16];
-        snprintf(nodesLine, sizeof(nodesLine), "%d nodos", onlineCount);
+        snprintf(nodesLine, sizeof(nodesLine), "%d/%d", onlineCount, totalNodes);
         int nodesWidth = display->getStringWidth(nodesLine);
         display->drawString((SCREEN_WIDTH - nodesWidth) / 2, 1, nodesLine);
 
-        SpikeFaceModule::drawSpikeFace(display, faceCenterX, y + 27, 75);
+        SpikeFaceModule::drawSpikeFace(display, faceCenterX, y + 31, 80);
 
         // Last received message (one line, truncated to fit)
         const auto &messages = messageStore.getMessages();
@@ -1422,9 +1426,8 @@ void UIRenderer::drawDeviceFocused(OLEDDisplay *display, OLEDDisplayUiState *sta
         while (msgLine[0] && display->getStringWidth(msgLine) > SCREEN_WIDTH - 12) {
             msgLine[strlen(msgLine) - 1] = '\0';
         }
-        display->drawString(6, y + 45, msgLine);
+        display->drawString(6, y + 48, msgLine);
 
-        graphics::drawCommonFooter(display, x, y);
         return;
     }
 #endif
