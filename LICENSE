@@ -1,0 +1,40 @@
+SPIKE | TERMOS DE USO RESTRITO
+Copyright (c) 2026 Guilherme Henrique Bottega. Todos os direitos reservados.
+
+1. Escopo
+
+Estes termos abrangem somente as criações originais e independentes do
+titular no projeto Spike, na medida em que estejam protegidas por direitos
+autorais e não estejam sujeitas a outra licença. Podem incluir o código do
+protótipo firmware-esp32, o painel dashboard, o catálogo data, o agente
+agente-ia, as ilustrações e os textos originais.
+
+2. Consulta e usos reservados
+
+A publicação permite consultar o material no GitHub. Salvo as exceções
+abaixo, exige-se autorização prévia e por escrito do titular para copiar,
+compilar, executar, instalar, modificar, incorporar a outro projeto,
+redistribuir, sublicenciar, vender ou explorar o material abrangido, no
+todo ou em parte, com ou sem finalidade comercial. A atribuição de autoria
+não substitui essa autorização. Instruções técnicas não concedem licença.
+
+3. Exclusões e direitos preservados
+
+Estas restrições NÃO se aplicam ao firmware Meshtastic em meshtastic/,
+às adaptações da variante spike-lora integradas a ele, nem aos respectivos
+binários firmware-spike-lora-meshtastic-*.bin. O firmware derivado permanece
+sob a GNU General Public License, versão 3 (consulte meshtastic/LICENSE).
+Não se exige autorização adicional para exercer os direitos concedidos
+pela GPL, inclusive uso, modificação e redistribuição nos termos dela.
+
+Componentes de terceiros e materiais com licença própria mantêm seus
+termos e avisos. Em caso de conflito, prevalece a licença aplicável ao
+respectivo componente. Nada aqui restringe direitos já concedidos por
+outras licenças, usos permitidos pela legislação aplicável ou permissões
+previstas nos Termos de Serviço do GitHub, inclusive visualização e forks
+na plataforma nos limites desses termos.
+
+4. Autorizações
+
+Contato: contato@gbottega.com. Identifique os arquivos, a versão e a
+finalidade pretendida. A ausência de resposta não equivale a autorização.

@@ -1,118 +1,148 @@
-# Spike — robô de mesa com rosto OLED e malha LoRa
+<p align="center">
+  <img src="docs/spike.svg" width="100%" alt="Spike, robô de mesa com ESP32, rádio LoRa e visor OLED de 128 × 64 pixels">
+</p>
 
-O Spike é um companheiro de mesa baseado em **ESP32-WROOM-32D + SX1278 (LoRa 433 MHz) + OLED SH1106 128×64**. Ele mostra um rosto animado na telinha, conversa por uma rede em malha LoRa (Meshtastic) e se conecta a um painel web local e a um agente de IA no computador.
+<p align="center">
+  <a href="#firmwares">Firmwares</a> · <a href="#pinagem">Pinagem</a> · <a href="#meshtastic">Meshtastic</a> · <a href="#spikelora">SpikeLoRa</a> · <a href="#diagnóstico">Diagnóstico</a> · <a href="#licenças">Licenças</a>
+</p>
 
-## Como funciona
+# Spike
 
-```
-┌──────────────────────────── ESP32 (Spike) ───────────────────────────┐
-│  Meshtastic firmware (variante spike-lora)                           │
-│   • Malha LoRa 433 MHz com outros nós Meshtastic                     │
-│   • OLED SH1106: faixa superior com região + nº de nós,              │
-│     rosto Spike animado no centro, última mensagem embaixo           │
-│   • SpikeFaceModule: desenha olhos/boca do rosto na tela             │
-└──────────────┬───────────────────────────────┬───────────────────────┘
-               │ USB serial (config/monitor)    │ Wi-Fi / mDNS (spike.local)
-┌──────────────▼──────────────┐   ┌─────────────▼──────────────────────┐
-│ CLI meshtastic / celular    │   │ firmware-esp32 (protótipo SpikeLoRa)│
-│ Meshtastic + painel web     │   │ API HTTP /api/v1 + painel dashboard/│
-│ (dashboard/)                │   │ + agente-ia (Gemini no PC)          │
-└─────────────────────────────┘   └────────────────────────────────────┘
-```
+O Spike é um robô de mesa que mostra, em uma tela de **128 × 64 pixels**, quantos nós estão online na malha LoRa e qual foi a última mensagem recebida. O rosto animado ocupa o centro da tela e continua visível em espera.
 
-O pacote tem **dois firmwares** para a mesma placa:
+O mesmo hardware também serve de bancada para o **SpikeLoRa**, um protótipo com painel web, editor de expressões e agente de IA no computador.
 
-1. **`meshtastic/` (em uso no robô)** — fork do [Meshtastic firmware](https://github.com/meshtastic/firmware) (v2.8.3, commit `65961e2`) com uma variante nova `spike-lora` e o `SpikeFaceModule`, que desenha o rosto do Spike na tela Home do Meshtastic. É ele que está gravado no ESP32 agora.
-2. **`firmware-esp32/` (protótipo próprio)** — firmware SpikeLoRa com API HTTP própria (`protocol/api-v1.md`), AP Wi-Fi `Spike-Robot` com QR de setup, histórico de mensagens LoRa e protocolo próprio no ar (`|` separado). Serve de base para as funções exclusivas do Spike fora do Meshtastic.
+## Firmwares
 
-### Tela OLED (layout atual)
+**Escolha um firmware por vez.** Gravar um substitui o outro. Compartilhar o rádio SX1278 e a faixa de 433 MHz não torna os dois protocolos compatíveis.
 
-Na Home de 128×64, de cima para baixo:
+- **[Meshtastic 2.8.3](meshtastic/version.properties)** · `spike-lora`<br>
+  Troque mensagens com outros nós da malha pelo aplicativo ou pela CLI Meshtastic.
+- **[SpikeLoRa](firmware-esp32/)** · `spike-esp32`<br>
+  Controle as expressões por Wi-Fi e conecte o agente pelo painel e pela API HTTP `/api/v1`.
 
-1. **Faixa superior (a parte amarela do OLED dual-color, linhas 0–13)** — texto branco sobre preto: região LoRa à esquerda (`EU_433`) e número de nós online no centro (`2 nodos`).
-2. **Rosto do Spike** centralizado (olhos + boca, ~75% de escala).
-3. **Última mensagem recebida** (`remetente: texto`) ou `Sem mensagens`, alinhada à esquerda.
-4. Rodapé padrão com o indicador de conexão.
-
-O código dessa tela fica em `meshtastic/src/graphics/draw/UIRenderer.cpp` (bloco `SPIKE_LORA`) e o desenho do rosto em `meshtastic/src/modules/SpikeFaceModule.cpp`.
+> A malha Meshtastic não depende do painel, do Gemini nem de uma conexão com a internet. O painel e o agente deste repositório usam a API do **SpikeLoRa**, não a API do Meshtastic.
 
 ## Pinagem
 
-| Função | Sinal | GPIO ESP32 |
-|---|---|---|
-| LoRa SX1278 | SCK | 18 |
-| LoRa SX1278 | MISO | 19 |
-| LoRa SX1278 | MOSI | 23 |
-| LoRa SX1278 | CS/NSS | 5 |
-| LoRa SX1278 | RESET | 14 |
-| LoRa SX1278 | DIO0 (IRQ) | 26 |
-| OLED SH1106 (I2C) | SDA | 21 |
-| OLED SH1106 (I2C) | SCL | 22 |
-| Botão (BOOT) | ativo baixo | 0 |
+**ESP32-WROOM-32D** · **SX1278** via SPI · **SH1106** via I²C
 
-DIO1/DIO2/DIO3 do rádio ficam sem ligação (SX1278 puro usa apenas o DIO0). Detalhes e regras de energia em [`hardware/PINOUT.md`](hardware/PINOUT.md); lista de peças em [`hardware/BOM.csv`](hardware/BOM.csv).
+| Componente | Sinal | GPIO |
+| :--- | :--- | ---: |
+| SX1278 | SCK | 18 |
+| SX1278 | MISO | 19 |
+| SX1278 | MOSI | 23 |
+| SX1278 | NSS / CS | 5 |
+| SX1278 | RESET | 14 |
+| SX1278 | DIO0 / IRQ | 26 |
+| SH1106 | SDA | 21 |
+| SH1106 | SCL | 22 |
+| BOOT | Botão ativo em nível baixo | 0 |
 
-## Rádio LoRa
+Antes de alimentar a placa, confira a [montagem e alimentação](hardware/PINOUT.md) e a [lista de peças](hardware/BOM.csv). Use antena adequada ao módulo antes de transmitir. Verifique as regras locais de frequência, potência e ocupação do canal. A região do Meshtastic deve corresponder ao local de operação.
 
-- Região **EU_433** (433 MHz), preset **LONG_FAST** no Meshtastic.
-- O protótipo SpikeLoRa usa 433,0 MHz, BW 125 kHz, SF7, CR 4/5, sync word `0x12` (17 dBm).
-- ⚠️ O protocolo do SpikeLoRa **não** conversa com o Meshtastic no ar — são redes diferentes na mesma faixa.
+## Meshtastic
 
-## Compilando e gravando o firmware Meshtastic (variante spike-lora)
+Na tela inicial, `2/5` significa **2 nós online de 5 conhecidos**. A faixa superior também mostra a região. Abaixo do rosto aparece uma linha com o remetente, quando conhecido, e a mensagem mais recente. O texto é encurtado para caber no visor. Sem histórico, aparece `Sem mensagens`.
 
-```bash
-cd meshtastic
-pio run -e spike-lora                                  # compilar
-pio run -e spike-lora -t upload --upload-port /dev/ttyACM0   # gravar
-meshtastic --port /dev/ttyACM0 --nodes                 # conferir a malha
+| Parte da variante | Onde conferir |
+| :--- | :--- |
+| Placa, rádio e GPIOs | [variant.h](meshtastic/variants/esp32/spike-lora/variant.h) e [ambiente PlatformIO](meshtastic/variants/esp32/spike-lora/platformio.ini) |
+| Expressões e desenho | [SpikeFaceModule.cpp](meshtastic/src/modules/SpikeFaceModule.cpp) |
+| Composição da tela inicial | [UIRenderer.cpp](meshtastic/src/graphics/draw/UIRenderer.cpp), bloco `SPIKE_LORA` |
+
+### Compilar e verificar
+
+Com [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/) e a [CLI Meshtastic](https://meshtastic.org/docs/software/python/cli/) instalados, execute na raiz do repositório:
+
+```sh
+pio run -d meshtastic -e spike-lora
+pio device list
 ```
 
-Arquivos próprios desta variante:
+Confirme a placa, salve a configuração atual e substitua a porta do exemplo pela porta USB identificada. Feche outros monitores seriais antes da gravação.
 
-- `variants/esp32/spike-lora/variant.h` + `platformio.ini` (pinos, SH1106, RF95, sem GPS)
-- `src/modules/SpikeFaceModule.h/.cpp` (rosto)
-- `src/modules/Modules.cpp` (instanciação do módulo)
-- `src/graphics/draw/UIRenderer.cpp` (layout da Home 128×64)
-
-## Firmware protótipo SpikeLoRa
-
-1. Copie `firmware-esp32/secrets.example.h` para `firmware-esp32/src/secrets.h` e preencha Wi-Fi/senhas (**não commitar** — está no `.gitignore`).
-2. Compile no Arduino IDE conforme `firmware-esp32/BUILD.md` (ESP32 DevKit, bibliotecas LoRa/SSD1306/U8g2).
-3. API HTTP documentada em [`protocol/api-v1.md`](protocol/api-v1.md) (`/api/v1/status`, `/api/v1/lora/send`, `/api/v1/commands`, QR de setup etc.).
-
-## Painel web (dashboard)
-
-```bash
-python3 -m http.server 8765   # na raiz do projeto
-# abra http://localhost:8765/dashboard/
+```sh
+PORT=/dev/ttyACM0
+pio run -d meshtastic -e spike-lora -t upload --upload-port "$PORT"
+meshtastic --port "$PORT" --nodes
 ```
 
-Painel com as 76 carinhas animadas, editor, import/export JSON e conexão ao Spike. No Windows há o `dashboard/serve.ps1`.
+Os arquivos `.bin` da raiz pertencem à variante Meshtastic. As imagens de aplicação, fábrica e LittleFS têm finalidades diferentes. Não use uma como substituta da outra. Para conferir o código mais recente, prefira compilar a partir da revisão desejada.
 
-## Agente de IA (agente-ia)
+## SpikeLoRa
 
-Roda no computador, fala com o Spike pela API HTTP e usa o Gemini:
+As instruções desta seção destinam-se a quem tem autorização para usar os [componentes independentes do Spike](LICENSE). O protótipo usa um protocolo de rádio próprio. Os parâmetros de referência estão em [SpikeConfig.h](firmware-esp32/src/SpikeConfig.h): 433,0 MHz, BW 125 kHz, SF7, CR 4/5 e palavra de sincronização `0x12`.
 
-```bash
-pip install -r agente-ia/requirements.txt
-export GEMINI_API_KEY=...        # modelo via GEMINI_MODEL, padrão gemini-2.5-flash-lite
-export SPIKE_URL=http://spike.local   # opcional
-python3 agente-ia/spike_agent.py
+### 1. Preparar o ESP32
+
+Na raiz, se ainda não existir um arquivo local de credenciais:
+
+```sh
+cp -n firmware-esp32/secrets.example.h firmware-esp32/src/secrets.h
 ```
 
-## Estrutura do repositório
+Configure o Wi-Fi e uma senha exclusiva para o ponto de acesso. Não publique `secrets.h` nem distribua binários que contenham credenciais. O [projeto PlatformIO](firmware-esp32/platformio.ini) declara U8g2, RadioLib, ESP32-A2DP e uma tabela de partições própria.
 
-| Pasta | Conteúdo |
-|---|---|
-| `meshtastic/` | Fork do firmware Meshtastic com a variante `spike-lora` (em uso no robô) |
-| `firmware-esp32/` | Firmware protótipo SpikeLoRa (API HTTP + protocolo próprio) |
-| `dashboard/` | Painel web das carinhas |
-| `agente-ia/` | Agente de IA (Gemini) que conversa com o Spike |
-| `protocol/` | Contrato da API HTTP v1 |
-| `hardware/` | Pinout e lista de peças (BOM) |
-| `docs/` | Plano técnico completo |
+```sh
+pio run -d firmware-esp32 -e spike-esp32
+```
 
-## Segurança
+Após a gravação do protótipo, confirme a conexão na rede local antes de iniciar o agente:
 
-- Nenhum segredo vai para o repositório: Wi-Fi e senha do AP ficam só em `firmware-esp32/src/secrets.h` (gitignored) e a chave do Gemini no ambiente.
-- O firmware Meshtastic mantém a criptografia padrão do Meshtastic (AES por canal + PKI X25519 para DMs).
+```sh
+export SPIKE_URL=http://spike.local
+curl -fsS --max-time 5 "$SPIKE_URL/api/v1/status"
+```
+
+### 2. Abrir o painel
+
+Para explorar as expressões sem a placa, sirva apenas [dashboard/](dashboard/) e o [catálogo de expressões](data/faces.js). Em Linux ou macOS, execute na raiz:
+
+```sh
+PREVIEW=$(mktemp -d)
+cp -R dashboard data "$PREVIEW/"
+python3 -m http.server 8765 --bind 127.0.0.1 --directory "$PREVIEW"
+```
+
+Abra [127.0.0.1:8765/dashboard/](http://127.0.0.1:8765/dashboard/). A prévia permite editar expressões e importar ou exportar JSON. Para enviar comandos, conecte o painel à URL do ESP32 com o SpikeLoRa. Encerre o servidor com `Ctrl+C`.
+
+### 3. Conectar o agente opcional
+
+O [agente Python](agente-ia/spike_agent.py) roda no computador, não no ESP32. Ele lê mensagens por HTTP e pode enviar conteúdo ao Gemini. Não inclua informações confidenciais nas mensagens processadas.
+
+```sh
+python3 -m venv ~/.venvs/spike
+. ~/.venvs/spike/bin/activate
+python -m pip install -r agente-ia/requirements.txt
+```
+
+Disponibilize `GEMINI_API_KEY` no ambiente do processo, sem gravá-la no código. `GEMINI_MODEL` permite substituir o modelo padrão. Mantenha `SPIKE_URL` apontando para a placa e execute `python agente-ia/spike_agent.py`.
+
+### API local
+
+| Método e rota | Função |
+| :--- | :--- |
+| `GET /api/v1/status` | Consultar o estado do dispositivo |
+| `POST /api/v1/commands` | Enviar comandos do painel ou do agente |
+| `GET /api/v1/lora/messages` | Ler o histórico de mensagens |
+| `POST /api/v1/lora/send` | Solicitar o envio de uma mensagem LoRa |
+
+Consulte o [contrato HTTP](protocol/api-v1.md) e as [rotas no firmware](firmware-esp32/src/firmware-esp32.ino). Restrinja a API HTTP à rede de confiança. Não encaminhe a porta da placa para a internet.
+
+## Diagnóstico
+
+| Sintoma | Primeira verificação |
+| :--- | :--- |
+| A tela funciona, mas a API não responde | Confirme se o firmware instalado é o SpikeLoRa. Se `spike.local` não resolver, teste o IP local da placa. |
+| O painel abre sem expressões | Verifique se `/data/faces.js` responde no mesmo servidor que `/dashboard/`. |
+| Os nós não se encontram | Confira se ambos usam o mesmo protocolo. No Meshtastic, confira região, preset e canal. |
+| A porta serial está ocupada | Feche o monitor serial e confira novamente a porta com `pio device list`. |
+
+## Licenças
+
+**O repositório é público, mas os componentes têm permissões diferentes.**
+
+- **Spike autoral:** os [termos de uso restrito](LICENSE) reservam os direitos das criações independentes. Para solicitar autorização, escreva para [contato@gbottega.com](mailto:contato@gbottega.com).
+- **Meshtastic:** o [firmware derivado](meshtastic/), a variante integrada `spike-lora` e os binários correspondentes permanecem sob a [GNU GPLv3](meshtastic/LICENSE). As restrições autorais acima não se aplicam a eles.
+- **Outros componentes:** permanecem válidas as licenças e atribuições dos respectivos titulares.
