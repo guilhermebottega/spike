@@ -1,23 +1,58 @@
-# Build artifacts
-.pio/
-firmware-esp32/.pio/
-meshtastic/.pio/
-*.o
-*.elf
-*.bin.map
+.pio
+pio
+pio.tar
+web
+web.tar
 
-# Secrets — nunca commitar
-firmware-esp32/src/secrets.h
-.env
-*.key
+# ignore vscode IDE settings files
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+*.code-workspace
 
-# Logs e temporários
-*.log
-*.tmp
-__pycache__/
-*.pyc
-node_modules/
+.idea
+.platformio
+.local
+.cache
 
-# Sistema
 .DS_Store
 Thumbs.db
+.autotools
+.built
+.context
+.cproject
+.vagrant
+nanopb*
+flash.uf2
+cmake-build*
+__pycache__
+
+*.swp
+*.swo
+*~
+
+venv/
+.venv/
+release/
+.vscode/extensions.json
+/compile_commands.json
+src/mesh/raspihttp/certificate.pem
+src/mesh/raspihttp/private_key.pem
+
+# Ignore logo (set at build time with platformio-custom.py)
+data/boot/logo.*
+
+# pioarduino platform
+managed_components/*
+arduino-lib-builder*
+dependencies.lock
+idf_component.yml
+CMakeLists.txt
+/sdkconfig.*
+.dummy/*
+
+# PYTHONPATH used by the Nix shell
+.python3
+.claude/scheduled_tasks.lock
+userPrefs.jsonc.mcp-session-bak

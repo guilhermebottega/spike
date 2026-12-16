@@ -1,148 +1,83 @@
 <p align="center">
-  <img src="docs/spike.svg" width="100%" alt="Spike, robô de mesa com ESP32, rádio LoRa e visor OLED de 128 × 64 pixels">
+  <img src="docs/spike.svg" width="100%" alt="SPIKE-433, um robô de mesa com ESP32, rádio LoRa de 433 MHz e tela OLED">
 </p>
 
 <p align="center">
-  <a href="#firmwares">Firmwares</a> · <a href="#pinagem">Pinagem</a> · <a href="#meshtastic">Meshtastic</a> · <a href="#spikelora">SpikeLoRa</a> · <a href="#diagnóstico">Diagnóstico</a> · <a href="#licenças">Licenças</a>
+  <a href="PINOUT.md">Montagem</a> · <a href="BUILD.md">Compilação</a> · <a href="FLASH.md">Gravação</a> · <a href="HARDWARE_TESTS.md">Primeiro enlace</a> · <a href="TROUBLESHOOTING.md">Diagnóstico</a>
 </p>
 
-# Spike
+# SPIKE-433
 
-O Spike é um robô de mesa que mostra, em uma tela de **128 × 64 pixels**, quantos nós estão online na malha LoRa e qual foi a última mensagem recebida. O rosto animado ocupa o centro da tela e continua visível em espera.
+O Spike é um robô de mesa que também é um nó de rádio. Na mesa, ele mostra as mensagens da rede no próprio OLED. Fora do alcance de Wi-Fi ou de uma operadora, dois Spikes podem trocar textos por LoRa usando o protocolo do [Meshtastic](https://meshtastic.org/docs/).
 
-O mesmo hardware também serve de bancada para o **SpikeLoRa**, um protótipo com painel web, editor de expressões e agente de IA no computador.
+Esta é a variante **0.1.8** para ESP32 clássico com **4 MB de flash**, XL1278-SMT e **SSD1306**. Um único firmware serve para os dois nós. Cada placa mantém sua identidade, seus vínculos Bluetooth e suas chaves.
 
-## Firmwares
+## O que aparece na tela
 
-**Escolha um firmware por vez.** Gravar um substitui o outro. Compartilhar o rádio SX1278 e a faixa de 433 MHz não torna os dois protocolos compatíveis.
+<p align="center">
+  <img src="docs/spike-olhos.gif" width="384" alt="No OLED, dois olhos se movem de um lado para o outro e piscam">
+  <br><sub>Prévia gerada pelo mesmo código que desenha no OLED de 128 × 64 pixels.</sub>
+</p>
 
-- **[Meshtastic 2.8.3](meshtastic/version.properties)** · `spike-lora`<br>
-  Troque mensagens com outros nós da malha pelo aplicativo ou pela CLI Meshtastic.
-- **[SpikeLoRa](firmware-esp32/)** · `spike-esp32`<br>
-  Controle as expressões por Wi-Fi e conecte o agente pelo painel e pela API HTTP `/api/v1`.
-
-> A malha Meshtastic não depende do painel, do Gemini nem de uma conexão com a internet. O painel e o agente deste repositório usam a API do **SpikeLoRa**, não a API do Meshtastic.
-
-## Pinagem
-
-**ESP32-WROOM-32D** · **SX1278** via SPI · **SH1106** via I²C
-
-| Componente | Sinal | GPIO |
-| :--- | :--- | ---: |
-| SX1278 | SCK | 18 |
-| SX1278 | MISO | 19 |
-| SX1278 | MOSI | 23 |
-| SX1278 | NSS / CS | 5 |
-| SX1278 | RESET | 14 |
-| SX1278 | DIO0 / IRQ | 26 |
-| SH1106 | SDA | 21 |
-| SH1106 | SCL | 22 |
-| BOOT | Botão ativo em nível baixo | 0 |
-
-Antes de alimentar a placa, confira a [montagem e alimentação](hardware/PINOUT.md) e a [lista de peças](hardware/BOM.csv). Use antena adequada ao módulo antes de transmitir. Verifique as regras locais de frequência, potência e ocupação do canal. A região do Meshtastic deve corresponder ao local de operação.
-
-## Meshtastic
-
-Na tela inicial, `2/5` significa **2 nós online de 5 conhecidos**. A faixa superior também mostra a região. Abaixo do rosto aparece uma linha com o remetente, quando conhecido, e a mensagem mais recente. O texto é encurtado para caber no visor. Sem histórico, aparece `Sem mensagens`.
-
-| Parte da variante | Onde conferir |
+| Quando | O que o Spike faz |
 | :--- | :--- |
-| Placa, rádio e GPIOs | [variant.h](meshtastic/variants/esp32/spike-lora/variant.h) e [ambiente PlatformIO](meshtastic/variants/esp32/spike-lora/platformio.ini) |
-| Expressões e desenho | [SpikeFaceModule.cpp](meshtastic/src/modules/SpikeFaceModule.cpp) |
-| Composição da tela inicial | [UIRenderer.cpp](meshtastic/src/graphics/draw/UIRenderer.cpp), bloco `SPIKE_LORA` |
+| Você toca em **BOOT** | Avança uma página. Em espera, o primeiro toque recupera a página anterior. |
+| Passam **2 minutos** sem interação | Reduz o brilho e mantém os olhos animados. O ciclo de oito segundos inclui piscadas simples e duplas. |
+| Chega uma mensagem privada ou de canal não silenciado | No modo `CLIENT`, sai da espera e abre a conversa com o remetente e o texto. |
 
-### Compilar e verificar
+O [desenho dos olhos](variants/esp32/diy/spike-433/SpikeFace.h) usa os pixels do próprio display. A animação não depende do celular, de um painel web ou de serviços externos.
 
-Com [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/) e a [CLI Meshtastic](https://meshtastic.org/docs/software/python/cli/) instalados, execute na raiz do repositório:
+## Montagem
+
+Para cada nó: um ESP32-WROOM-32, um XL1278-SMT com SX1278 de 433 MHz, uma antena compatível, um SSD1306 I²C de 0,96″ e um cabo USB de dados.
+
+| Módulo | Sinal → GPIO do ESP32 |
+| :--- | :--- |
+| SX1278 · SPI | SCK → `18` · MISO → `19` · MOSI → `23` · NSS → `5` |
+| SX1278 · controle | RESET → `14` · DIO0 → `26` · DIO1 e DIO2 desconectados |
+| SSD1306 · I²C | SDA → `21` · SCL → `22` · endereços `0x3C` e `0x3D` |
+| Botão da placa | BOOT → `0` · deixe solto durante a inicialização |
+
+> [!IMPORTANT]
+> Desligue a USB antes de montar. Alimente os dois módulos com **3,3 V**, use GND comum e conecte a antena de 433 MHz antes de energizar. Consulte a [pinagem e os cuidados com GPIO5](PINOUT.md).
+
+## Da bancada à primeira mensagem
+
+Com Git e [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/) instalados, clone com os submódulos. O ambiente `spike-433` está na raiz do projeto.
 
 ```sh
-pio run -d meshtastic -e spike-lora
+git clone --recurse-submodules https://github.com/guilhermebottega/spike.git
+cd spike
+pio run -e spike-433
 pio device list
 ```
 
-Confirme a placa, salve a configuração atual e substitua a porta do exemplo pela porta USB identificada. Feche outros monitores seriais antes da gravação.
+Confirme o modelo, a flash e a porta, e faça [backup antes de gravar](FLASH.md). Exemplo para Linux; no Windows, substitua `/dev/ttyACM0` pela porta identificada, como `COM5`.
 
 ```sh
-PORT=/dev/ttyACM0
-pio run -d meshtastic -e spike-lora -t upload --upload-port "$PORT"
-meshtastic --port "$PORT" --nodes
+pio run -e spike-433 -t upload --upload-port /dev/ttyACM0
+pio device monitor -p /dev/ttyACM0 -b 115200
 ```
 
-Os arquivos `.bin` da raiz pertencem à variante Meshtastic. As imagens de aplicação, fábrica e LittleFS têm finalidades diferentes. Não use uma como substituta da outra. Para conferir o código mais recente, prefira compilar a partir da revisão desejada.
+1. Confira a detecção do OLED e `RF95 init result 0` na serial. Feche o monitor antes de usar a CLI.
+2. Repita na segunda placa, sem copiar a memória do primeiro nó. Configure nomes distintos pelo aplicativo Meshtastic.
+3. Configure o mesmo modem, slot e canal privado nos dois dispositivos. Não publique a chave ou o QR do canal.
+4. Siga o [roteiro de validação de rádio e mensagens](HARDWARE_TESTS.md) antes de liberar a transmissão.
 
-## SpikeLoRa
+> [!WARNING]
+> Uma instalação limpa inicia com **TX desativada**. Atualizações podem preservar configurações antigas. `EU_433` é uma grade de frequências, não uma autorização para transmitir no Brasil. Verifique homologação, potência irradiada e exigências locais. Esta montagem não é para 868 ou 915 MHz.
 
-As instruções desta seção destinam-se a quem tem autorização para usar os [componentes independentes do Spike](LICENSE). O protótipo usa um protocolo de rádio próprio. Os parâmetros de referência estão em [SpikeConfig.h](firmware-esp32/src/SpikeConfig.h): 433,0 MHz, BW 125 kHz, SF7, CR 4/5 e palavra de sincronização `0x12`.
+## Estado do projeto
 
-### 1. Preparar o ESP32
-
-Na raiz, se ainda não existir um arquivo local de credenciais:
-
-```sh
-cp -n firmware-esp32/secrets.example.h firmware-esp32/src/secrets.h
-```
-
-Configure o Wi-Fi e uma senha exclusiva para o ponto de acesso. Não publique `secrets.h` nem distribua binários que contenham credenciais. O [projeto PlatformIO](firmware-esp32/platformio.ini) declara U8g2, RadioLib, ESP32-A2DP e uma tabela de partições própria.
-
-```sh
-pio run -d firmware-esp32 -e spike-esp32
-```
-
-Após a gravação do protótipo, confirme a conexão na rede local antes de iniciar o agente:
-
-```sh
-export SPIKE_URL=http://spike.local
-curl -fsS --max-time 5 "$SPIKE_URL/api/v1/status"
-```
-
-### 2. Abrir o painel
-
-Para explorar as expressões sem a placa, sirva apenas [dashboard/](dashboard/) e o [catálogo de expressões](data/faces.js). Em Linux ou macOS, execute na raiz:
-
-```sh
-PREVIEW=$(mktemp -d)
-cp -R dashboard data "$PREVIEW/"
-python3 -m http.server 8765 --bind 127.0.0.1 --directory "$PREVIEW"
-```
-
-Abra [127.0.0.1:8765/dashboard/](http://127.0.0.1:8765/dashboard/). A prévia permite editar expressões e importar ou exportar JSON. Para enviar comandos, conecte o painel à URL do ESP32 com o SpikeLoRa. Encerre o servidor com `Ctrl+C`.
-
-### 3. Conectar o agente opcional
-
-O [agente Python](agente-ia/spike_agent.py) roda no computador, não no ESP32. Ele lê mensagens por HTTP e pode enviar conteúdo ao Gemini. Não inclua informações confidenciais nas mensagens processadas.
-
-```sh
-python3 -m venv ~/.venvs/spike
-. ~/.venvs/spike/bin/activate
-python -m pip install -r agente-ia/requirements.txt
-```
-
-Disponibilize `GEMINI_API_KEY` no ambiente do processo, sem gravá-la no código. `GEMINI_MODEL` permite substituir o modelo padrão. Mantenha `SPIKE_URL` apontando para a placa e execute `python agente-ia/spike_agent.py`.
-
-### API local
-
-| Método e rota | Função |
+| Verificação | Resultado |
 | :--- | :--- |
-| `GET /api/v1/status` | Consultar o estado do dispositivo |
-| `POST /api/v1/commands` | Enviar comandos do painel ou do agente |
-| `GET /api/v1/lora/messages` | Ler o histórico de mensagens |
-| `POST /api/v1/lora/send` | Solicitar o envio de uma mensagem LoRa |
+| Bancada com um ESP32 | Gravação USB, OLED em `0x3C`, SX127x em `0x12`, inicialização BLE e leitura pela API serial. |
+| Animação | 80 quadros testados nos limites de 128 × 64. A prévia corresponde aos pixels da versão 0.1.8. |
+| Firmware | 85,3% da partição de aplicação e 33,9% de RAM estática no build de bancada. |
+| Ainda em validação | Pareamento Android/iOS, troca de mensagens entre dois rádios, saída da espera por mensagem real e estabilidade prolongada. Multissalto exige ao menos três nós. |
 
-Consulte o [contrato HTTP](protocol/api-v1.md) e as [rotas no firmware](firmware-esp32/src/firmware-esp32.ino). Restrinja a API HTTP à rede de confiança. Não encaminhe a porta da placa para a internet.
+## Código e licença
 
-## Diagnóstico
+A [variante SPIKE](variants/esp32/diy/spike-433/) usa `PRIVATE_HW` e deriva do [Meshtastic 2.7.26.54e0d8d](https://github.com/meshtastic/firmware/tree/54e0d8d0ab2ff56b3a9ce967e53f79e49af560fb). O roteamento, o Protobuf, os canais, o Bluetooth e a criptografia são os do projeto original. Esta variante é independente e não é uma versão oficial do Meshtastic.
 
-| Sintoma | Primeira verificação |
-| :--- | :--- |
-| A tela funciona, mas a API não responde | Confirme se o firmware instalado é o SpikeLoRa. Se `spike.local` não resolver, teste o IP local da placa. |
-| O painel abre sem expressões | Verifique se `/data/faces.js` responde no mesmo servidor que `/dashboard/`. |
-| Os nós não se encontram | Confira se ambos usam o mesmo protocolo. No Meshtastic, confira região, preset e canal. |
-| A porta serial está ocupada | Feche o monitor serial e confira novamente a porta com `pio device list`. |
-
-## Licenças
-
-**O repositório é público, mas os componentes têm permissões diferentes.**
-
-- **Spike autoral:** os [termos de uso restrito](LICENSE) reservam os direitos das criações independentes. Para solicitar autorização, escreva para [contato@gbottega.com](mailto:contato@gbottega.com).
-- **Meshtastic:** o [firmware derivado](meshtastic/), a variante integrada `spike-lora` e os binários correspondentes permanecem sob a [GNU GPLv3](meshtastic/LICENSE). As restrições autorais acima não se aplicam a eles.
-- **Outros componentes:** permanecem válidas as licenças e atribuições dos respectivos titulares.
+[Alterações na base](UPSTREAM.md) · [Versões](CHANGELOG.md) · [Testes da variante](bin/test-spike.cpp) · [Licença GNU GPL v3](LICENSE)

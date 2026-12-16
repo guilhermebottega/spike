@@ -1,6 +1,0 @@
-# Nome,  Tipo, SubType, Offset,  Size,    Flags
-# 4MB flash — app ampliado p/ 2.0MB (firmware ~1.8MB)
-nvs,      data, nvs,     0x9000, 0x6000,
-phy,      data, phy,     0xf000, 0x1000,
-factory,  app,  factory, 0x10000, 0x200000,
-spiffs,   data, spiffs,  0x210000, 0xF0000,
